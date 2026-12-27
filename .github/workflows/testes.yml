@@ -47,3 +47,6 @@ jobs:
       - run: npm ci
       - run: npm run local:up
       - run: npm run test:local
+
+      # Coloca um defeito por vez na API e confere se a suíte acusa.
+      - run: npm run test:defeitos

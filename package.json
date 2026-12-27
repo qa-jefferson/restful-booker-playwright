@@ -9,6 +9,7 @@
   "scripts": {
     "test": "playwright test",
     "test:local": "playwright test --config playwright.local.config.ts",
+    "test:defeitos": "node defeitos/rodar.mjs",
     "local:up": "docker compose up -d --wait",
     "local:down": "docker compose down",
     "report": "playwright show-report",

@@ -26,14 +26,15 @@ npm ci
 npm test
 ```
 
-| Comando                                   | O que faz                              |
-| ----------------------------------------- | -------------------------------------- |
-| `npm test`                                | Roda a suíte contra a API online       |
-| `npm run test:local`                      | Roda a suíte contra a API local        |
-| `npx playwright test tests/fluxo.spec.ts` | Roda um arquivo                        |
-| `npm run report`                          | Abre o relatório da última execução    |
-| `npm run typecheck`                       | Confere os tipos                       |
-| `npm run lint`                            | Confere o código com ESLint e Prettier |
+| Comando                                   | O que faz                                        |
+| ----------------------------------------- | ------------------------------------------------ |
+| `npm test`                                | Roda a suíte contra a API online                 |
+| `npm run test:local`                      | Roda a suíte contra a API local                  |
+| `npx playwright test tests/fluxo.spec.ts` | Roda um arquivo                                  |
+| `npm run test:defeitos`                   | Confere se a suíte percebe defeitos na API local |
+| `npm run report`                          | Abre o relatório da última execução              |
+| `npm run typecheck`                       | Confere os tipos                                 |
+| `npm run lint`                            | Confere o código com ESLint e Prettier           |
 
 ### API local
 
@@ -68,6 +69,28 @@ Cada operação é testada com cada credencial:
 
 Nas recusas, o teste também consulta a reserva, porque um 403 não prova que nada mudou.
 
+## Testando os testes
+
+Uma suíte pode passar porque a API está certa ou porque os testes não conferem nada. Para saber a diferença, um servidor fica entre a suíte e a API local e muda uma coisa por vez. Cada mudança precisa fazer pelo menos um teste falhar.
+
+Com a API local no ar:
+
+```bash
+npm run test:defeitos
+```
+
+| Mudança                            | Testes que acusam |
+| ---------------------------------- | ----------------- |
+| Campo a mais na consulta           | 16                |
+| Preço em texto na consulta         | 16                |
+| Responde 403, mas altera           | 12                |
+| Aceita alteração sem credencial    | 3                 |
+| DELETE responde 201, mas não apaga | 4                 |
+| PATCH muda outro campo             | 1                 |
+| Bug do preço em texto corrigido    | 1                 |
+
+A última não é um defeito: é o aviso de que o bug conhecido foi corrigido.
+
 ## Arquitetura
 
 ```
@@ -79,6 +102,7 @@ src/
   fixtures/   clientes, token, criação e limpeza de reservas
   support/    espera pela API
 tests/        fluxo, contrato e autorização
+defeitos/     mudanças na API que a suíte precisa perceber
 ```
 
 ## Decisões técnicas
@@ -99,4 +123,4 @@ tests/        fluxo, contrato e autorização
 O GitHub Actions roda a cada push e pull request:
 
 - **Site online:** tipos, lint, suíte completa e relatório, disponível para baixar na execução.
-- **API local no Docker:** a mesma suíte, contra uma cópia isolada.
+- **API local no Docker:** a mesma suíte, contra uma cópia isolada, e as mudanças que ela precisa perceber.

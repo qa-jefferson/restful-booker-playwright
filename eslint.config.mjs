@@ -6,6 +6,12 @@ export default tseslint.config(
   { ignores: ['node_modules/', 'playwright-report/', 'test-results/'] },
   js.configs.recommended,
   {
+    files: ['defeitos/**/*.mjs'],
+    languageOptions: {
+      globals: { Buffer: 'readonly', console: 'readonly', fetch: 'readonly', process: 'readonly' },
+    },
+  },
+  {
     files: ['**/*.ts'],
     extends: [tseslint.configs.recommendedTypeChecked],
     languageOptions: { parserOptions: { projectService: true } },

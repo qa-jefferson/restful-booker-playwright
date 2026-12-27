@@ -1,0 +1,15 @@
+services:
+  restful-booker:
+    # Fixada pelo digest: a imagem só tem a tag latest, que pode mudar sem aviso.
+    image: mwinteringham/restfulbooker@sha256:a87ae093264caf64cad2557256921cbdb1fec466d6356b5e140e3f060b904f04
+    ports:
+      - '127.0.0.1:3001:3001'
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:3001/ping').then(r => process.exit(r.status === 201 ? 0 : 1), () => process.exit(1))"
+      interval: 2s
+      timeout: 5s
+      retries: 30
